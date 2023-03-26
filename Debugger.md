@@ -74,7 +74,7 @@ As a bridge between hardwave and debug logic, `DTM` can access registers of `DM`
 Base on `IEEE Std 1149.1-2013`, JTAG works as finite-state-machine. The next state is depend on the `TMS`, while the `TCK` driving the clock.
 With the driven by `TCK`, one bit is shifted-out to `TDO` or one bit is shifted-in from `TDI`. A serial mode it is.
 
-
+![JTAG TAP](https://upload.wikimedia.org/wikipedia/commons/1/1a/JTAG_TAP_Controller_State_Diagram.svg)
 
 ------------------------
 
@@ -89,6 +89,9 @@ DMI works as a `CrossBar` between `DTM` and a numbers of `DM`. Also the timing p
 
 The cores enter the debug mode with the lead of `DM`, and make a specific behavior to inquire or modify the current state of the SoC. The number of cores, that `DM` can debug with is 1~2^20.
 
+![](https://github.com/riscv/riscv-debug-spec/blob/e48a2c4d6c61cd5bd29b0431e829ef49e14d9db6/fig/abstract_commands.pdf)
+
+
 ### Function Unit
 
 A fully implemented `DM` has 3 sets of Bus Interface:
@@ -97,7 +100,7 @@ A fully implemented `DM` has 3 sets of Bus Interface:
 3. A System Bus Port as master interface to access the whole memeory region of the SoC
 
 
-#### Memory Region of DMI
+#### Private Memory Region of DMI
 
 A number of registers in `DM` can be accessed by `DTM`. By writing these registers and reading back, the `DTM` can instrcut `DM` to operate and get result back.
 
@@ -105,7 +108,7 @@ A number of registers in `DM` can be accessed by `DTM`. By writing these registe
 --------------
 
 
-#### Memory Region of Core
+#### Public Memory Region of SoC
 
 Once entering the debug mode, the cores make a specific behavior by fetching instructions from these region and exchange information with `DM` by reading or writing the specific region.
 
@@ -140,7 +143,7 @@ A write-only region for cores. The halted cores will read out its hart id and wr
 
 * Program Buff
 
-`Program Buff` is a small RAM that can be both accessed by *Memory Region of DMI* and *Memory Region of Core*. The `DM` can modify the instructions inside the `Program Buff`, then the cores will make more complex debugging behavior by fetching instruction from `Program Buff`.
+`Program Buff` is a small RAM that can be both accessed by *Private Memory Region of DMI* and *Public Memory Region of SoC*. The `DM` can modify the instructions inside the `Program Buff`, then the cores will make more complex debugging behavior by fetching instruction from `Program Buff`.
 
 The last instruction in `Program Buff` must be `ebreak`. The `impebreak` feild in `dmstatus` infos OpenOCD that whether the `ebreak` should be written by OpenOCD.
 
@@ -148,7 +151,7 @@ The avivable length of `Program Buff` should be determined by the implementation
 
 
 * DATA
-The `DATA` can be both accessed by *Memory Region of DMI* and *Memory Region of Core*. The infomation exchanges between `DM` and the Cores through `DATA`. 
+The `DATA` can be both accessed by *Private Memory Region of DMI* and *Public Memory Region of SoC*. The infomation exchanges between `DM` and the Cores through `DATA`. 
 
 
 * DEBUG_ROM_FLAGS
@@ -336,7 +339,7 @@ For the FT2232D, only channel-0 can be configed to JTAG mode:
 * zadig is used to modify the driver of FT2232. Replace the driver of interface-0 to **libusbK** （ or **WinUSB**, it depends on version )
 
 
-### Driver Configuration of Linux*[refer from 《RISCV-V架构于嵌入式开发快速入门》 ISBN 978-7-115-49413-9]*
+### Driver Configuration of Linux *refer from 《RISCV-V架构于嵌入式开发快速入门》 ISBN 978-7-115-49413-9*
 * Comfirming the device `0403:6010 Future Techonlogy Devices International` is existed.
 >>lsusb
 
